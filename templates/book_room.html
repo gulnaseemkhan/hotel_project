@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Your Stay | Naseem Grand Hotel</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #070d1f;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #070d1f;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        input[type="date"] {
+            cursor: pointer;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            background: #c9a15e;
+            color: #070d1f;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #b58b45;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #070d1f;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Book Your Stay</h1>
+
+    <form action="{{ url_for('book_room') }}" method="POST">
+
+        <!-- FIRST NAME -->
+        <label for="first_name">First Name</label>
+        <input
+            type="text"
+            id="first_name"
+            name="first_name"
+            required
+        >
+
+        <!-- LAST NAME -->
+        <label for="last_name">Last Name</label>
+        <input
+            type="text"
+            id="last_name"
+            name="last_name"
+            required
+        >
+
+        <!-- EMAIL -->
+        <label for="email">Email</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            required
+        >
+
+        <!-- PHONE -->
+        <label for="phone">Phone</label>
+        <input
+            type="tel"
+            id="phone"
+            name="phone"
+            required
+        >
+
+        <!-- CHECK IN -->
+        <label for="checkin">Check-In Date</label>
+        <input
+            type="date"
+            id="checkin"
+            name="checkin"
+            value="{{ booking_data.checkin if booking_data else '' }}"
+            min="{{ today if today else '' }}"
+            required
+        >
+
+        <!-- CHECK OUT -->
+        <label for="checkout">Check-Out Date</label>
+        <input
+            type="date"
+            id="checkout"
+            name="checkout"
+            value="{{ booking_data.checkout if booking_data else '' }}"
+            required
+        >
+
+        <!-- GUESTS -->
+        <label for="guests">Guests</label>
+        <select id="guests" name="guests" required>
+
+            <option value="1"
+                {% if booking_data and booking_data.guests == 1 %}selected{% endif %}>
+                1 Guest
+            </option>
+
+            <option value="2"
+                {% if booking_data and booking_data.guests == 2 %}selected{% endif %}>
+                2 Guests
+            </option>
+
+            <option value="3"
+                {% if booking_data and booking_data.guests == 3 %}selected{% endif %}>
+                3 Guests
+            </option>
+
+            <option value="4"
+                {% if booking_data and booking_data.guests == 4 %}selected{% endif %}>
+                4 Guests
+            </option>
+
+        </select>
+
+        <!-- ROOM -->
+        <label for="roomtype">Room Type</label>
+        <select id="roomtype" name="roomtype" required>
+
+            <option value="Deluxe Room"
+                {% if booking_data and booking_data.room_type == "Deluxe Room" %}selected{% endif %}>
+                Deluxe Room - $180/night
+            </option>
+
+            <option value="Executive Suite"
+                {% if booking_data and booking_data.room_type == "Executive Suite" %}selected{% endif %}>
+                Executive Suite - $320/night
+            </option>
+
+            <option value="Presidential Suite"
+                {% if booking_data and booking_data.room_type == "Presidential Suite" %}selected{% endif %}>
+                Presidential Suite - $650/night
+            </option>
+
+            <option value="Family Room"
+                {% if booking_data and booking_data.room_type == "Family Room" %}selected{% endif %}>
+                Family Room - $260/night
+            </option>
+
+        </select>
+
+        <!-- SPECIAL REQUESTS -->
+        <label for="special_requests">Special Requests</label>
+
+        <textarea
+            id="special_requests"
+            name="special_requests"
+            placeholder="Any special requests?"
+        ></textarea>
+
+        <!-- SUBMIT -->
+        <button type="submit">
+            Confirm Booking
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('home') }}" class="back">
+        ← Back to Hotel
+    </a>
+
+</div>
+
+
+<script>
+
+    const checkin = document.getElementById("checkin");
+    const checkout = document.getElementById("checkout");
+
+    // Today's date
+    const today = new Date();
+
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    const todayString = `${year}-${month}-${day}`;
+
+    // Prevent past check-in dates
+    checkin.min = todayString;
+
+    // Checkout must be after check-in
+    checkin.addEventListener("change", function () {
+
+        if (checkin.value) {
+
+            const date = new Date(checkin.value);
+
+            date.setDate(date.getDate() + 1);
+
+            const nextDay =
+                `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+            checkout.min = nextDay;
+
+            // Clear invalid checkout
+            if (
+                checkout.value &&
+                checkout.value <= checkin.value
+            ) {
+                checkout.value = "";
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>

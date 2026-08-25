@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Panel - Naseem Grand Hotel</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .header {
+            background: #111827;
+            color: white;
+            padding: 20px 30px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .logout {
+            background: #dc2626;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .flash {
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+
+            box-shadow:
+                0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #111827;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .confirmed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+
+        .confirm {
+            background: #16a34a;
+        }
+
+        .cancel {
+            background: #f59e0b;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .message {
+            border: 1px solid #ddd;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .message strong {
+            color: #111827;
+        }
+
+        .message p {
+            margin: 8px 0;
+            word-break: break-word;
+        }
+
+        .message-date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow:
+                0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .stat h3 {
+            margin: 0 0 10px;
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        .stat p {
+            font-size: 30px;
+            margin: 0;
+            font-weight: bold;
+        }
+
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 700px) {
+
+            .header {
+                padding: 15px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .header h1 {
+                font-size: 17px;
+            }
+
+            .container {
+                margin: 16px auto;
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 16px;
+                border-radius: 10px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stat {
+                padding: 18px;
+            }
+
+            .stat p {
+                font-size: 24px;
+            }
+
+
+            /* --- Convert bookings table into stacked cards --- */
+
+            .table-wrapper {
+                overflow-x: visible;
+            }
+
+            table {
+                min-width: 0;
+                width: 100%;
+                border: none;
+            }
+
+            thead {
+                display: none;
+            }
+
+            table, tbody, tr, td {
+                display: block;
+                width: 100%;
+            }
+
+            tbody tr {
+                background: #fafafa;
+                border: 1px solid #e5e7eb;
+                border-radius: 10px;
+                margin-bottom: 16px;
+                padding: 8px 4px;
+            }
+
+            tbody tr:hover {
+                background: #fafafa;
+            }
+
+            td {
+                border-bottom: 1px solid #eee;
+                padding: 10px 12px;
+                text-align: left;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+            }
+
+            td:last-child {
+                border-bottom: none;
+            }
+
+            td::before {
+                content: attr(data-label);
+                font-weight: bold;
+                color: #6b7280;
+                font-size: 12px;
+                text-transform: uppercase;
+                letter-spacing: .5px;
+                flex-shrink: 0;
+            }
+
+            td[data-label="Actions"] {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            td[data-label="Actions"]::before {
+                margin-bottom: 8px;
+            }
+
+            .actions {
+                width: 100%;
+            }
+
+            .actions form {
+                flex: 1 1 auto;
+            }
+
+            .actions button {
+                width: 100%;
+                padding: 10px 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header class="header">
+
+    <h1>
+        Naseem Grand Hotel - Admin Panel
+    </h1>
+
+    <a
+        href="{{ url_for('admin_logout') }}"
+        class="logout"
+    >
+        Logout
+    </a>
+
+</header>
+
+
+<div class="container">
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="flash">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <h3>Total Bookings</h3>
+
+            <p>
+                {{ bookings|length }}
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>Confirmed</h3>
+
+            <p>
+
+                {{
+                    bookings
+                    |selectattr("status", "equalto", "Confirmed")
+                    |list
+                    |length
+                }}
+
+            </p>
+
+        </div>
+
+
+        <div class="stat">
+
+            <h3>Messages</h3>
+
+            <p>
+                {{ messages|length }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- BOOKINGS -->
+
+    <div class="card">
+
+        <h2>
+            Hotel Bookings
+        </h2>
+
+
+        {% if bookings %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Customer</th>
+
+                        <th>Email</th>
+
+                        <th>Phone</th>
+
+                        <th>Room</th>
+
+                        <th>Guests</th>
+
+                        <th>Check-In</th>
+
+                        <th>Check-Out</th>
+
+                        <th>Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for booking in bookings %}
+
+                    <tr>
+
+                        <td data-label="ID">
+                            {{ booking.booking_id }}
+                        </td>
+
+
+                        <td data-label="Customer">
+
+                            {{ booking.first_name }}
+
+                            {{ booking.last_name }}
+
+                        </td>
+
+
+                        <td data-label="Email">
+                            {{ booking.email }}
+                        </td>
+
+
+                        <td data-label="Phone">
+                            {{ booking.phone }}
+                        </td>
+
+
+                        <td data-label="Room">
+                            {{ booking.room_type }}
+                        </td>
+
+
+                        <td data-label="Guests">
+                            {{ booking.guests }}
+                        </td>
+
+
+                        <td data-label="Check-In">
+                            {{ booking.checkin }}
+                        </td>
+
+
+                        <td data-label="Check-Out">
+                            {{ booking.checkout }}
+                        </td>
+
+
+                        <td data-label="Status">
+
+                            {% if booking.status == "Confirmed" %}
+
+                                <span class="status confirmed">
+                                    Confirmed
+                                </span>
+
+                            {% elif booking.status == "Cancelled" %}
+
+                                <span class="status cancelled">
+                                    Cancelled
+                                </span>
+
+                            {% else %}
+
+                                <span class="status pending">
+                                    Pending
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td data-label="Actions">
+
+                            <div class="actions">
+
+
+                                <!-- CONFIRM -->
+
+                                <form
+                                    action="{{ url_for(
+                                        'admin_confirm_booking',
+                                        booking_id=booking.booking_id
+                                    ) }}"
+                                    method="POST"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="confirm"
+                                    >
+                                        Confirm
+                                    </button>
+
+                                </form>
+
+
+                                <!-- CANCEL -->
+
+                                <form
+                                    action="{{ url_for(
+                                        'admin_cancel_booking',
+                                        booking_id=booking.booking_id
+                                    ) }}"
+                                    method="POST"
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="cancel"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                </form>
+
+
+                                <!-- DELETE -->
+
+                                <form
+                                    action="{{ url_for(
+                                        'admin_delete_booking',
+                                        booking_id=booking.booking_id
+                                    ) }}"
+                                    method="POST"
+                                    onsubmit="
+                                        return confirm(
+                                            'Delete this booking?'
+                                        );
+                                    "
+                                >
+
+                                    <button
+                                        type="submit"
+                                        class="delete"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </form>
+
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <p>
+                No bookings found.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- CONTACT MESSAGES -->
+
+    <div class="card">
+
+        <h2>
+            Customer Messages
+        </h2>
+
+
+        {% if messages %}
+
+            {% for msg in messages %}
+
+                <div class="message">
+
+                    <strong>
+                        {{ msg.name }}
+                    </strong>
+
+                    <br>
+
+                    <span>
+                        {{ msg.email }}
+                    </span>
+
+                    {% if msg.phone %}
+
+                        <br>
+
+                        <span>
+                            {{ msg.phone }}
+                        </span>
+
+                    {% endif %}
+
+
+                    <p>
+                        {{ msg.message }}
+                    </p>
+
+
+                    <div class="message-date">
+
+                        {{ msg.created_at }}
+
+                    </div>
+
+
+                    <br>
+
+
+                    <form
+                        action="{{ url_for(
+                            'admin_delete_message',
+                            message_id=msg.id
+                        ) }}"
+                        method="POST"
+                        onsubmit="
+                            return confirm(
+                                'Delete this message?'
+                            );
+                        "
+                    >
+
+                        <button
+                            type="submit"
+                            class="delete"
+                        >
+                            Delete Message
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>
+                No customer messages.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>
